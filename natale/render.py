@@ -572,7 +572,7 @@ def scintille(img_f, t, scoppi):
         img_f += cv_.astype(np.float32) + cv2.GaussianBlur(cv_, (0, 0), 6).astype(np.float32) * 1.6
 
 
-SCOPPI = [(74.6, 270, 640, 70, 1), (76.9, 820, 520, 70, 2), (79.2, 540, 420, 90, 3), (81.2, 250, 980, 60, 4), (82.4, 850, 900, 60, 5), (84.0, 540, 640, 80, 6)]
+SCOPPI = [(74.6, 270, 640, 70, 1), (76.7, 820, 520, 70, 2), (78.4, 540, 420, 90, 3), (80.2, 250, 760, 60, 4), (81.0, 850, 700, 60, 5)]
 
 # ------------------------------------------------------------------------------------------------ fotogramma
 
@@ -660,50 +660,121 @@ def intro(t):
     return img
 
 
+_TILE = {}
+CONTATTI = None
+
+
+def contatti():
+    """Indirizzi reali del sito (contenuti/testi.json), così i QR puntano sempre ai profili giusti."""
+    global CONTATTI
+    if CONTATTI is None:
+        import json
+        d = json.loads((ROOT / "contenuti" / "testi.json").read_text(encoding="utf-8"))
+        CONTATTI = dict(instagram=d["instagram"], facebook=d["facebook"], tiktok=d["tiktok"], telefono=d["telefono"], email=d["email"], zona=d["zone"],
+                        orari=d["orari"], app="https://lmcservice.duckdns.org/")
+    return CONTATTI
+
+
+def handle(url):
+    return "@" + url.rstrip("/").split("/")[-1].lstrip("@")
+
+
+def tile_qr(chiave):
+    """Cartolina con QR code, nome della piattaforma e indirizzo breve."""
+    if chiave in _TILE:
+        return _TILE[chiave]
+    sys.path.insert(0, str(ROOT))
+    from backend.kit_qr import qr_image
+    c = contatti()
+    voci = {
+        "instagram": ("Instagram", handle(c["instagram"]), c["instagram"], (225, 48, 108)),
+        "facebook": ("Facebook", "La Music Company Service", c["facebook"], (24, 119, 242)),
+        "tiktok": ("TikTok", handle(c["tiktok"]), c["tiktok"], (254, 44, 85)),
+        "app": ("Scarica l'app", "Apri e tocca «Installa»", c["app"], (225, 29, 20)),
+    }
+    nome, sotto, url, col = voci[chiave]
+    TW, TH, QS = 405, 462, 322
+    im = Image.new("RGBA", (TW + 60, TH + 60), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    ombra = Image.new("L", im.size, 0)
+    ImageDraw.Draw(ombra).rounded_rectangle((30, 40, 30 + TW, 40 + TH), 34, fill=150)
+    im.paste(Image.new("RGBA", im.size, (0, 0, 0, 255)), (0, 0), ombra.filter(ImageFilter.GaussianBlur(14)))
+    d.rounded_rectangle((30, 30, 30 + TW, 30 + TH), 34, fill=(247, 247, 249, 255))
+    d.rounded_rectangle((30, 30, 30 + TW, 30 + 16), 8, fill=col + (255,))
+    d.rectangle((30, 30 + 8, 30 + TW, 30 + 16), fill=col + (255,))
+    qr = qr_image(url, box=10, border=1).resize((QS, QS), Image.NEAREST)
+    im.paste(qr, (30 + (TW - QS) // 2, 30 + 34))
+    d.text((30 + TW / 2, 30 + 34 + QS + 38), nome, font=font("Montserrat-ExtraBold.ttf", 33), fill=(22, 22, 28, 255), anchor="mm")
+    d.text((30 + TW / 2, 30 + 34 + QS + 76), sotto, font=font("Inter-Bold.ttf", 25), fill=(90, 90, 100, 255), anchor="mm")
+    _TILE[chiave] = np.asarray(im).astype(np.float32)
+    return _TILE[chiave]
+
+
+T_FIN = 81.0                                         # inizio della pagina finale con i QR
+
+
+def pagina_finale(img, t):
+    u = t - T_FIN
+    # logo in alto, più piccolo
+    al = smooth(u / 0.9)
+    logo(img, t, W / 2, 335, 520, al, 1.0, shine=-0.2 + 1.5 * clamp((t - T_FIN - 0.4) / 2.2), rot_y=0.05 * math.sin(t * 0.9))
+    f = font("Inter-Bold.ttf", 44)
+    riga = Image.new("RGBA", (W, 90), (0, 0, 0, 0))
+    ImageDraw.Draw(riga).text((W / 2, 40), "Inquadra e seguici", font=f, fill=(255, 255, 255, 240), anchor="mm")
+    incolla_rgba(img, np.asarray(riga).astype(np.float32), W / 2, 520, 1.0, smooth((u - 0.5) / 0.7))
+    pos = {"instagram": (W / 2 - 215, 770), "facebook": (W / 2 + 215, 770), "tiktok": (W / 2 - 215, 1255), "app": (W / 2 + 215, 1255)}
+    for k, chiave in enumerate(("instagram", "facebook", "tiktok", "app")):
+        t0 = 0.9 + 0.35 * k
+        a = smooth((u - t0) / 0.6)
+        if a <= 0:
+            continue
+        cx, cy = pos[chiave]
+        incolla_rgba(img, tile_qr(chiave), cx, cy, 0.82 + 0.18 * ease_out((u - t0) / 0.8), a, 0.0)
+    c = contatti()
+    info = Image.new("RGBA", (W, 150), (0, 0, 0, 0))
+    d = ImageDraw.Draw(info)
+    d.text((W / 2, 36), f"{c['telefono']}  ·  {c['orari']}", font=font("Inter-Bold.ttf", 38), fill=(255, 255, 255, 245), anchor="mm")
+    d.text((W / 2, 92), f"{c['email']}  ·  {c['zona']}", font=font("Inter-Bold.ttf", 30), fill=(255, 170, 140, 255), anchor="mm")
+    incolla_rgba(img, np.asarray(info).astype(np.float32), W / 2, 1548, 1.0, smooth((u - 2.4) / 0.9))
+
+
 def finale(img, t):
-    # sfondo del finale già in scena; qui i titoli e il logo
-    # "Buon Natale" arriva sull'ultima frase
-    if 68.8 <= t < 78.2:
-        u = (t - 68.8)
-        al = smooth(u / 0.8) * (1 - smooth((t - 76.8) / 1.2))
+    if 68.8 <= t < 77.8:
+        u = t - 68.8
+        al = smooth(u / 0.8) * (1 - smooth((t - 76.4) / 1.2))
         sc = 1.32 - 0.32 * ease_out(u / 1.2) + 0.015 * math.sin(t * 1.4)
         f = testo_rilievo("Buon\nNatale", 200)
         incolla_rgba(img, f, W / 2, H * 0.40, sc, al, 0.30 * math.sin(t * 0.9) * math.exp(-u / 4.5), 0.0)
-    if 72.9 <= t < 78.2:
+    if 72.9 <= t < 77.8:
         u = t - 72.9
-        al = smooth(u / 0.8) * (1 - smooth((t - 76.8) / 1.2))
+        al = smooth(u / 0.8) * (1 - smooth((t - 76.4) / 1.2))
         f = testo_rilievo("e felice anno nuovo", 74)
         incolla_rgba(img, f, W / 2, H * 0.62, 0.92 + 0.08 * ease_out(u / 1.4), al, 0.05 * math.sin(t))
-    if 78.4 <= t < 83.4:
-        u = t - 78.4
-        al = smooth(u / 0.8) * (1 - smooth((t - 82.2) / 1.0))
+    if 77.4 <= t < 81.9:
+        u = t - 77.4
+        al = smooth(u / 0.8) * (1 - smooth((t - 80.4) / 0.9))
         f = testo_rilievo("2027", 230)
         incolla_rgba(img, f, W / 2, H * 0.40, 1.15 - 0.15 * ease_out(u / 1.3), al, 0.22 * math.sin(t * 0.8))
         f2 = testo_rilievo("Pasquale Toppi\ne tutto il team", 62, oro=False)
-        incolla_rgba(img, f2, W / 2, H * 0.64, 0.95, smooth((u - 0.6) / 0.8) * (1 - smooth((t - 82.2) / 1.0)), 0.0)
-    if t >= 83.4:
-        u = t - 83.4
-        al = smooth(u / 1.3)
-        logo(img, t, W / 2, H * 0.43, 800, al, 0.94 + 0.08 * ease_out(u / 2.0), shine=-0.2 + 1.5 * clamp((t - 84.2) / 2.6), rot_y=0.08 * math.sin(t * 0.9) * (1 - smooth(u / 3)))
-        f = font("Inter-Bold.ttf", 46)
-        riga = Image.new("RGBA", (W, 130), (0, 0, 0, 0))
-        d = ImageDraw.Draw(riga)
-        d.text((W / 2, 40), "Napoli  ·  dal 2025", font=f, fill=(255, 255, 255, 235), anchor="mm")
-        d.text((W / 2, 98), "@lamusiccompany.service", font=font("Inter-Bold.ttf", 40), fill=(255, 150, 120, 255), anchor="mm")
-        incolla_rgba(img, np.asarray(riga).astype(np.float32), W / 2, H * 0.66, 1.0, smooth((u - 0.9) / 1.0))
+        incolla_rgba(img, f2, W / 2, H * 0.64, 0.95, smooth((u - 0.6) / 0.8) * (1 - smooth((t - 80.4) / 0.9)), 0.0)
+    if t >= T_FIN:
+        pagina_finale(img, t)
     scintille(img, t, SCOPPI)
 
 
 # ------------------------------------------------------------------------------------------------ audio
 
 
-def mixa_audio(uscita_wav):
-    voce = tempfile.mktemp(suffix=".wav")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(AQUI / "assets" / "narrazione.mp3"), "-ar", "44100", "-ac", "1", voce], check=True)
+def mixa_audio(uscita_wav, musica):
+    """Voce + musica: il volume della musica si abbassa quando parla la voce; entrata e uscita morbide; tetto sui picchi."""
     import wave
+    voce = tempfile.mktemp(suffix=".wav")
+    mus_w = tempfile.mktemp(suffix=".wav")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(AQUI / "assets" / "narrazione.mp3"), "-ar", "44100", "-ac", "1", voce], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(musica), "-ar", "44100", "-ac", "2", mus_w], check=True)
     with wave.open(voce) as w:
         v = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
-    with wave.open(str(AQUI / "assets" / "musica.wav")) as w:
+    with wave.open(mus_w) as w:
         m = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32).reshape(-1, 2) / 32768
     sr = 44100
     n = int(DUR * sr)
@@ -712,7 +783,9 @@ def mixa_audio(uscita_wav):
     voc[i0:i0 + len(v)] = v[: n - i0]
     mus = np.zeros((n, 2), np.float32)
     mus[: min(n, len(m))] = m[:n]
-    # il volume della musica si abbassa quando parla la voce
+    t = np.arange(n) / sr
+    mus *= np.minimum(t / 1.2, 1)[:, None] * np.minimum((DUR - t) / 4.0, 1)[:, None]
+
     def media(x, k):
         c = np.cumsum(np.insert(x, 0, 0.0))
         y = (c[k:] - c[:-k]) / k
@@ -721,8 +794,8 @@ def mixa_audio(uscita_wav):
     env = media(np.abs(voc), int(0.35 * sr))
     env = np.clip(env / 0.10, 0, 1)
     env = media(env, int(0.9 * sr))
-    gain = 1.0 - 0.58 * np.clip(env * 1.4, 0, 1)
-    mix = mus * gain[:, None] * 1.0 + np.stack([voc, voc], 1) * 1.15
+    gain = 1.0 - 0.52 * np.clip(env * 1.4, 0, 1)
+    mix = mus * gain[:, None] * 1.0 + np.stack([voc, voc], 1) * 1.2
     mix = np.tanh(mix * 1.05) / np.tanh(1.05) * 0.93
     pcm = (mix * 32767).astype(np.int16)
     with wave.open(uscita_wav, "wb") as w:
@@ -760,11 +833,16 @@ def video(uscita):
             print(f"blocco {k + 1}/{len(blocchi)}", flush=True)
     lst = tmp / "l.txt"
     lst.write_text("\n".join(f"file '{b[2]}'" for b in blocchi))
-    wav = tmp / "mix.wav"
-    mixa_audio(str(wav))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow",
-                    "-crf", "19", "-pix_fmt", "yuv420p", "-profile:v", "high", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "192k", "-t", str(DUR), str(uscita)], check=True)
-    print("fatto:", uscita)
+    senza = tmp / "senza_audio.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c:v", "libx264", "-preset", "slow", "-crf", "23", "-maxrate", "6M", "-bufsize", "12M",
+                    "-pix_fmt", "yuv420p", "-profile:v", "high", "-an", "-t", str(DUR), str(senza)], check=True)
+    versioni = [("B", AQUI / "assets" / "musica_B.mp3", uscita), ("A", AQUI / "assets" / "musica_A.mp3", uscita.with_name(uscita.stem + "_musica_alternativa.mp4"))]
+    for nome, mus, dest in versioni:
+        wav = tmp / f"mix_{nome}.wav"
+        mixa_audio(str(wav), mus)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(senza), "-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                        "-movflags", "+faststart", "-t", str(DUR), str(dest)], check=True)
+        print("fatto:", dest, flush=True)
 
 
 if __name__ == "__main__":

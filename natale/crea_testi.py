@@ -22,6 +22,7 @@ for i, (t, a, b) in enumerate(righe, 1):
     srt.append(f"{i}\n{ts(a)} --> {ts(b)}\n{t}\n")
 (OUT / "Natale_LMC_2026_sottotitoli.srt").write_text("\n".join(srt), encoding="utf-8")
 
+handle = render.handle(render.contatti()["instagram"])
 (OUT / "Natale_LMC_2026_descrizione_social.txt").write_text("""DESCRIZIONE PER INSTAGRAM / FACEBOOK / TIKTOK  (copia e incolla)
 ==================================================================
 
@@ -54,6 +55,6 @@ NOTE PER LA PUBBLICAZIONE
 - Formato verticale 9:16 (1080x1920), 90 secondi: adatto a Reel Instagram, TikTok, Storie e Shorts. Su Facebook e Instagram il Reel può durare fino a 90 secondi.
 - Il video ha già i sottotitoli incisi. Il file .srt serve solo se la piattaforma li chiede a parte.
 - Orario consigliato: 23 o 24 dicembre, tra le 18 e le 21; oppure il giorno di Natale al mattino.
-- Se vuoi, tagga @lamusiccompany.service.
-""", encoding="utf-8")
+- Se vuoi, tagga {handle}.
+""".replace("{handle}", handle), encoding="utf-8")
 print("testi scritti in", OUT)
