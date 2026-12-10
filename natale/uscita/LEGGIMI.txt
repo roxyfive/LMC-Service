@@ -2,12 +2,13 @@ VIDEO DI NATALE 2026 · La Music Company Service
 ================================================
 
 Cosa c'è in questa cartella
-  Natale_LMC_2026_verticale.mp4          Il video: 90 secondi, 1080x1920 (9:16), con voce, musica e sottotitoli incisi.
+  Natale_LMC_2026_verticale.mp4          Il video: 90 secondi, 1080x1920 (9:16), con voce, musica (versione B) e sottotitoli incisi. Finisce con la pagina dei QR code.
+  Natale_LMC_2026_verticale_musica_alternativa.mp4   Lo stesso video con l'altra musica (versione A, più piena fin dall'inizio).
   Natale_LMC_2026_copertina.jpg          Copertina "Buon Natale" (1080x1920) da usare come immagine di anteprima.
   Natale_LMC_2026_copertina_logo.jpg     Copertina con il logo.
   Natale_LMC_2026_descrizione_social.txt Testi pronti: descrizione lunga, versione breve, hashtag e consigli di pubblicazione.
   Natale_LMC_2026_sottotitoli.srt        Sottotitoli a parte (servono solo se la piattaforma li chiede).
-  audio/                                 La voce di Thomas e la musica originale, separate (per altri montaggi).
+  audio/                                 La voce di Thomas e le due musiche, separate (per altri montaggi).
 
 Come pubblicarlo
   1. Instagram: Reel › carica il video › scegli la copertina › incolla la descrizione.
@@ -16,5 +17,7 @@ Come pubblicarlo
 
 Da sapere
   - Le foto e le clip sono quelle già pubblicate sul sito del cliente, con la sua autorizzazione. Non sono state prese da Instagram.
-  - La musica è originale (composta per questo video) e la voce è generata: non ci sono diritti musicali da pagare.
-  - Il video si può rifare con altre foto o altre frasi: tutto è nella cartella "natale" del progetto (render.py, musica.py).
+  - Pagina finale: QR code di Instagram, Facebook, TikTok e dell'app (si installa dal sito), più telefono ed email. I QR sono stati provati: si leggono e aprono gli indirizzi del sito.
+  - L'indirizzo dell'app è quello attuale del sito (lmcservice.duckdns.org). Se un giorno cambia, il QR dell'app nei video già pubblicati non funzionerà più.
+  - Musica e voce sono generate con ElevenLabs (voce Thomas): il video è pensato per essere pubblicato dal titolare dell'attività.
+  - Il video si può rifare con altre foto o altre frasi: tutto è nella cartella "natale" del progetto (render.py).
