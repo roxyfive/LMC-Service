@@ -1,0 +1,20 @@
+VIDEO DI NATALE 2026 · La Music Company Service
+================================================
+
+Cosa c'è in questa cartella
+  Natale_LMC_2026_verticale.mp4          Il video: 90 secondi, 1080x1920 (9:16), con voce, musica e sottotitoli incisi.
+  Natale_LMC_2026_copertina.jpg          Copertina "Buon Natale" (1080x1920) da usare come immagine di anteprima.
+  Natale_LMC_2026_copertina_logo.jpg     Copertina con il logo.
+  Natale_LMC_2026_descrizione_social.txt Testi pronti: descrizione lunga, versione breve, hashtag e consigli di pubblicazione.
+  Natale_LMC_2026_sottotitoli.srt        Sottotitoli a parte (servono solo se la piattaforma li chiede).
+  audio/                                 La voce di Thomas e la musica originale, separate (per altri montaggi).
+
+Come pubblicarlo
+  1. Instagram: Reel › carica il video › scegli la copertina › incolla la descrizione.
+  2. TikTok e Facebook (Reel): stesso video, stessa descrizione (versione breve per TikTok).
+  3. Orario consigliato: 23 o 24 dicembre, tra le 18 e le 21.
+
+Da sapere
+  - Le foto e le clip sono quelle già pubblicate sul sito del cliente, con la sua autorizzazione. Non sono state prese da Instagram.
+  - La musica è originale (composta per questo video) e la voce è generata: non ci sono diritti musicali da pagare.
+  - Il video si può rifare con altre foto o altre frasi: tutto è nella cartella "natale" del progetto (render.py, musica.py).
